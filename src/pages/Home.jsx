@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Container, Toast, ToastContainer } from 'react-bootstrap'
 import AppNavbar from '../components/AppNavbar'
 import UserTable from '../components/UserTable'
 import UserForm from '../components/UserForm'
 import ViewUserModal from '../components/ViewUserModal'
 import DeleteModal from '../components/DeleteModal'
+import { userAPI } from '../services/api'
 
 export default function Home() {
   // State management
@@ -26,6 +27,34 @@ export default function Home() {
   })
 
   const usersPerPage = 5
+
+  // Fetch users on component mount
+  useEffect(() => {
+    fetchUsers()
+  }, [])
+
+  // Fetch users from API
+  const fetchUsers = async () => {
+    setIsLoading(true)
+    try {
+      const response = await userAPI.getAll()
+      if (response.success) {
+        // Convert id to string for consistency with existing code
+        const usersWithStringId = response.data.map(user => ({
+          ...user,
+          id: user.id.toString()
+        }))
+        setUsers(usersWithStringId)
+      } else {
+        showToast(response.message || 'Failed to fetch users', 'danger')
+      }
+    } catch (error) {
+      showToast(error.message || 'Error connecting to server', 'danger')
+      console.error('Error fetching users:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
 
   // Toast helper
   const showToast = (message, variant = 'success') => {
@@ -60,41 +89,71 @@ export default function Home() {
   }
 
   // Form submit handler
-  const handleFormSubmit = (userData) => {
-    if (editMode) {
-      // Update existing user
-      const updatedUsers = users.map(u =>
-        u.id === currentUser.id ? { ...currentUser, ...userData } : u
-      )
-      setUsers(updatedUsers)
-      showToast('User updated successfully!', 'success')
-    } else {
-      // Add new user
-      const newUser = {
-        id: Date.now().toString(),
-        ...userData
+  const handleFormSubmit = async (userData) => {
+    setIsLoading(true)
+    try {
+      if (editMode) {
+        // Update existing user
+        const response = await userAPI.update(currentUser.id, userData)
+        if (response.success) {
+          // Update local state with the updated user
+          const updatedUsers = users.map(u =>
+            u.id === currentUser.id ? { ...response.data, id: response.data.id.toString() } : u
+          )
+          setUsers(updatedUsers)
+          showToast('User updated successfully!', 'success')
+        } else {
+          showToast(response.message || 'Failed to update user', 'danger')
+        }
+      } else {
+        // Add new user
+        const response = await userAPI.create(userData)
+        if (response.success) {
+          // Add new user to local state
+          const newUser = { ...response.data, id: response.data.id.toString() }
+          setUsers([newUser, ...users])
+          showToast('User added successfully!', 'success')
+        } else {
+          showToast(response.message || 'Failed to add user', 'danger')
+        }
       }
-      setUsers([...users, newUser])
-      showToast('User added successfully!', 'success')
-    }
 
-    setShowModal(false)
-    setEditMode(false)
-    setCurrentUser(null)
+      setShowModal(false)
+      setEditMode(false)
+      setCurrentUser(null)
+    } catch (error) {
+      showToast(error.message || 'Error processing request', 'danger')
+      console.error('Error submitting form:', error)
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   // Confirm delete handler
-  const handleConfirmDelete = () => {
-    const updatedUsers = users.filter(u => u.id !== currentUser.id)
-    setUsers(updatedUsers)
-    setShowDeleteModal(false)
-    setCurrentUser(null)
-    showToast('User deleted successfully!', 'danger')
+  const handleConfirmDelete = async () => {
+    setIsLoading(true)
+    try {
+      const response = await userAPI.delete(currentUser.id)
+      if (response.success) {
+        const updatedUsers = users.filter(u => u.id !== currentUser.id)
+        setUsers(updatedUsers)
+        showToast('User deleted successfully!', 'danger')
 
-    // Adjust pagination if current page becomes empty
-    const totalPages = Math.ceil(updatedUsers.length / usersPerPage)
-    if (currentPage > totalPages && totalPages > 0) {
-      setCurrentPage(totalPages)
+        // Adjust pagination if current page becomes empty
+        const totalPages = Math.ceil(updatedUsers.length / usersPerPage)
+        if (currentPage > totalPages && totalPages > 0) {
+          setCurrentPage(totalPages)
+        }
+      } else {
+        showToast(response.message || 'Failed to delete user', 'danger')
+      }
+    } catch (error) {
+      showToast(error.message || 'Error deleting user', 'danger')
+      console.error('Error deleting user:', error)
+    } finally {
+      setIsLoading(false)
+      setShowDeleteModal(false)
+      setCurrentUser(null)
     }
   }
 

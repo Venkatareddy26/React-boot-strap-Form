@@ -1,0 +1,15 @@
+# Integration Tests Directory
+
+This directory will contain integration test scripts for testing authentication endpoints.
+
+Example tests to be added:
+- test-register.php
+- test-login.php
+- test-logout.php
+- test-refresh.php
+- test-me.php
+- test-change-password.php
+- test-forgot-password.php
+- test-reset-password.php
+- test-verify-email.php
+- test-sessions.php

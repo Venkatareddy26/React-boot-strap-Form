@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD Operations Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 5px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 600;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            border: 2px solid #e0e0e0;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .user-card {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .user-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .user-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .user-info-item {
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+        .user-info-label {
+            font-weight: 600;
+            color: #666;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        .user-info-value {
+            color: #333;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 CRUD Operations Test Page</h1>
+
+        <!-- GET ALL USERS -->
+        <div class="section">
+            <h2>📋 1. GET All Users (READ)</h2>
+            <button onclick="getAllUsers()">Fetch All Users</button>
+            <div id="getUsersResult"></div>
+        </div>
+
+        <!-- CREATE USER -->
+        <div class="section">
+            <h2>➕ 2. CREATE New User</h2>
+            <div class="form-group">
+                <label>Name:</label>
+                <input type="text" id="createName" placeholder="Enter full name" value="Test User">
+            </div>
+            <div class="form-group">
+                <label>Mobile:</label>
+                <input type="text" id="createMobile" placeholder="+91 9876543210" value="+919999999999">
+            </div>
+            <div class="form-group">
+                <label>Age:</label>
+                <input type="number" id="createAge" placeholder="25" value="30">
+            </div>
+            <div class="form-group">
+                <label>Address:</label>
+                <textarea id="createAddress" placeholder="Enter complete address">Test Address, Mumbai, India 400001</textarea>
+            </div>
+            <button onclick="createUser()">Create User</button>
+            <div id="createResult"></div>
+        </div>
+
+        <!-- UPDATE USER -->
+        <div class="section">
+            <h2>✏️ 3. UPDATE User</h2>
+            <div class="form-group">
+                <label>User ID (get from list above):</label>
+                <input type="number" id="updateId" placeholder="1">
+            </div>
+            <div class="form-group">
+                <label>Name:</label>
+                <input type="text" id="updateName" placeholder="Updated Name">
+            </div>
+            <div class="form-group">
+                <label>Mobile:</label>
+                <input type="text" id="updateMobile" placeholder="+91 9876543210">
+            </div>
+            <div class="form-group">
+                <label>Age:</label>
+                <input type="number" id="updateAge" placeholder="26">
+            </div>
+            <div class="form-group">
+                <label>Address:</label>
+                <textarea id="updateAddress" placeholder="Updated address"></textarea>
+            </div>
+            <button onclick="updateUser()">Update User</button>
+            <div id="updateResult"></div>
+        </div>
+
+        <!-- DELETE USER -->
+        <div class="section">
+            <h2>🗑️ 4. DELETE User</h2>
+            <div class="form-group">
+                <label>User ID to delete:</label>
+                <input type="number" id="deleteId" placeholder="1">
+            </div>
+            <button onclick="deleteUser()" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">Delete User</button>
+            <div id="deleteResult"></div>
+        </div>
+
+        <!-- GENERAL RESULT -->
+        <div class="section">
+            <h2>📊 API Response</h2>
+            <div id="result"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost/react-bootstrap-form-backend/api/users.php';
+
+        // Helper function to display results
+        function showResult(elementId, data, status) {
+            const element = document.getElementById(elementId);
+            const statusClass = status === 'success' ? 'success' : 'error';
+            const statusBadge = `<span class="status ${statusClass}">${status.toUpperCase()}</span>`;
+            
+            if (typeof data === 'object') {
+                element.innerHTML = `
+                    <div style="margin-top: 15px;">
+                        ${statusBadge}
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    </div>
+                `;
+            } else {
+                element.innerHTML = `
+                    <div style="margin-top: 15px;">
+                        ${statusBadge}
+                        <p>${data}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Display users in a nice format
+        function displayUsers(users) {
+            if (!users || users.length === 0) {
+                return '<p>No users found.</p>';
+            }
+
+            let html = `<div style="margin-top: 15px;"><h3>Found ${users.length} user(s):</h3>`;
+            users.forEach(user => {
+                html += `
+                    <div class="user-card">
+                        <h3>👤 ${user.name}</h3>
+                        <div class="user-info">
+                            <div class="user-info-item">
+                                <div class="user-info-label">ID</div>
+                                <div class="user-info-value">${user.id}</div>
+                            </div>
+                            <div class="user-info-item">
+                                <div class="user-info-label">Mobile</div>
+                                <div class="user-info-value">${user.mobile}</div>
+                            </div>
+                            <div class="user-info-item">
+                                <div class="user-info-label">Age</div>
+                                <div class="user-info-value">${user.age} years</div>
+                            </div>
+                            <div class="user-info-item" style="grid-column: 1 / -1;">
+                                <div class="user-info-label">Address</div>
+                                <div class="user-info-value">${user.address}</div>
+                            </div>
+                            <div class="user-info-item">
+                                <div class="user-info-label">Created</div>
+                                <div class="user-info-value">${user.created_at || 'N/A'}</div>
+                            </div>
+                            <div class="user-info-item">
+                                <div class="user-info-label">Updated</div>
+                                <div class="user-info-value">${user.updated_at || 'N/A'}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            return html;
+        }
+
+        // 1. GET All Users
+        async function getAllUsers() {
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('getUsersResult').innerHTML = displayUsers(data.data);
+                    showResult('result', data, 'success');
+                } else {
+                    showResult('getUsersResult', data.message, 'error');
+                    showResult('result', data, 'error');
+                }
+            } catch (error) {
+                showResult('getUsersResult', 'Error: ' + error.message, 'error');
+                showResult('result', { error: error.message }, 'error');
+            }
+        }
+
+        // 2. CREATE User
+        async function createUser() {
+            const userData = {
+                name: document.getElementById('createName').value,
+                mobile: document.getElementById('createMobile').value,
+                age: parseInt(document.getElementById('createAge').value),
+                address: document.getElementById('createAddress').value
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(userData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showResult('createResult', `✅ User created successfully! ID: ${data.data.id}`, 'success');
+                    showResult('result', data, 'success');
+                    // Clear form
+                    document.getElementById('createName').value = '';
+                    document.getElementById('createMobile').value = '';
+                    document.getElementById('createAge').value = '';
+                    document.getElementById('createAddress').value = '';
+                    // Refresh user list
+                    getAllUsers();
+                } else {
+                    showResult('createResult', data.message, 'error');
+                    showResult('result', data, 'error');
+                }
+            } catch (error) {
+                showResult('createResult', 'Error: ' + error.message, 'error');
+                showResult('result', { error: error.message }, 'error');
+            }
+        }
+
+        // 3. UPDATE User
+        async function updateUser() {
+            const userData = {
+                id: parseInt(document.getElementById('updateId').value),
+                name: document.getElementById('updateName').value,
+                mobile: document.getElementById('updateMobile').value,
+                age: parseInt(document.getElementById('updateAge').value),
+                address: document.getElementById('updateAddress').value
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(userData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showResult('updateResult', `✅ User ${userData.id} updated successfully!`, 'success');
+                    showResult('result', data, 'success');
+                    // Refresh user list
+                    getAllUsers();
+                } else {
+                    showResult('updateResult', data.message, 'error');
+                    showResult('result', data, 'error');
+                }
+            } catch (error) {
+                showResult('updateResult', 'Error: ' + error.message, 'error');
+                showResult('result', { error: error.message }, 'error');
+            }
+        }
+
+        // 4. DELETE User
+        async function deleteUser() {
+            const userId = parseInt(document.getElementById('deleteId').value);
+
+            if (!confirm(`Are you sure you want to delete user ID ${userId}?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ id: userId })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showResult('deleteResult', `✅ User ${userId} deleted successfully!`, 'success');
+                    showResult('result', data, 'success');
+                    document.getElementById('deleteId').value = '';
+                    // Refresh user list
+                    getAllUsers();
+                } else {
+                    showResult('deleteResult', data.message, 'error');
+                    showResult('result', data, 'error');
+                }
+            } catch (error) {
+                showResult('deleteResult', 'Error: ' + error.message, 'error');
+                showResult('result', { error: error.message }, 'error');
+            }
+        }
+
+        // Load users on page load
+        window.onload = function() {
+            getAllUsers();
+        };
+    </script>
+</body>
+</html>

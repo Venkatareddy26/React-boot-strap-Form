@@ -1,4 +1,5 @@
 import { Table, Pagination } from 'react-bootstrap'
+import { FaUsers, FaSortUp, FaSortDown, FaSort } from 'react-icons/fa'
 import UserRow from './UserRow'
 import Loader from './Loader'
 import EmptyState from './EmptyState'
@@ -45,17 +46,17 @@ export default function UserTable({
   }
 
   const getSortIcon = (field) => {
-    if (sortBy !== field) return <i className="bi bi-arrow-down-up ms-1"></i>
+    if (sortBy !== field) return <FaSort className="ms-1" />
     return sortOrder === 'asc' ? 
-      <i className="bi bi-arrow-up ms-1"></i> : 
-      <i className="bi bi-arrow-down ms-1"></i>
+      <FaSortUp className="ms-1" /> :
+      <FaSortDown className="ms-1" />
   }
 
   return (
     <div className="table-container">
       <div className="table-header">
         <h5 className="mb-0">
-          <i className="bi bi-people-fill me-2"></i>
+          <FaUsers className="me-2" />
           User List
         </h5>
         <div className="record-counter">

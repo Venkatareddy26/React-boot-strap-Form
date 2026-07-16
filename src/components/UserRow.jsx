@@ -1,4 +1,5 @@
 import { Button } from 'react-bootstrap'
+import { FaEye, FaEdit, FaTrash } from 'react-icons/fa'
 
 export default function UserRow({ user, index, onView, onEdit, onDelete }) {
   return (
@@ -15,23 +16,26 @@ export default function UserRow({ user, index, onView, onEdit, onDelete }) {
             size="sm" 
             onClick={() => onView(user)}
             className="me-2"
+            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: '32px', padding: '0.375rem 0.5rem' }}
           >
-            <i className="bi bi-eye"></i>
+            <FaEye style={{ fontSize: '14px' }} />
           </Button>
           <Button 
             variant="warning" 
             size="sm" 
             onClick={() => onEdit(user)}
             className="me-2"
+            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: '32px', padding: '0.375rem 0.5rem' }}
           >
-            <i className="bi bi-pencil"></i>
+            <FaEdit style={{ fontSize: '14px' }} />
           </Button>
           <Button 
             variant="danger" 
             size="sm" 
             onClick={() => onDelete(user)}
+            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: '32px', padding: '0.375rem 0.5rem' }}
           >
-            <i className="bi bi-trash"></i>
+            <FaTrash style={{ fontSize: '14px' }} />
           </Button>
         </div>
       </td>

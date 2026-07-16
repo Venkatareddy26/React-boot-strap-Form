@@ -1,11 +1,12 @@
 import { Modal, Button } from 'react-bootstrap'
+import { FaExclamationTriangle, FaTrash } from 'react-icons/fa'
 
 export default function DeleteModal({ show, onHide, onConfirm, userName }) {
   return (
     <Modal show={show} onHide={onHide} centered>
       <Modal.Header closeButton>
         <Modal.Title className="text-danger">
-          <i className="bi bi-exclamation-triangle me-2"></i>
+          <FaExclamationTriangle className="me-2" />
           Confirm Deletion
         </Modal.Title>
       </Modal.Header>
@@ -20,7 +21,7 @@ export default function DeleteModal({ show, onHide, onConfirm, userName }) {
           Cancel
         </Button>
         <Button variant="danger" onClick={onConfirm}>
-          <i className="bi bi-trash me-2"></i>
+          <FaTrash className="me-2" />
           Delete
         </Button>
       </Modal.Footer>
